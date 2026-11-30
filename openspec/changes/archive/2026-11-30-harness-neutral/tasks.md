@@ -7,4 +7,4 @@
 
 ## 3. Docs and close
 - [x] 3.1 `docs/standard.md`: `approve` refuses in agent sessions (the neutral marker `AI_AGENT_SESSION` and the list) instead of `CLAUDECODE` alone (human gate: `docs/standard.md`) — test first: n/a — proof: `grep -n "AI_AGENT_SESSION" docs/standard.md`
-- [ ] 3.2 Archive the change in the same PR — test first: n/a — proof: `npx -y @fission-ai/openspec@1.13.1 archive harness-neutral --yes && npx -y @fission-ai/openspec@1.13.1 validate --all --strict`
+- [x] 3.2 Archive the change in the same PR — test first: n/a — proof: `npx -y @fission-ai/openspec@1.13.1 archive harness-neutral --yes && npx -y @fission-ai/openspec@1.13.1 validate --all --strict`
