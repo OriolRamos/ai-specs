@@ -6,5 +6,5 @@
 - [x] 2.2 `scripts/e2e.sh`: the approval step clears every variable of the list instead of `CLAUDECODE` alone, so the gate passes inside any agent tool — test first: `tests/test_approval.py::ApproveTest::test_e2e_clears_every_agent_variable` (reads `scripts/e2e.sh` and asserts an `env -u` for each listed variable) — proof: `AI_AGENT_SESSION=1 CLAUDECODE=1 bash scripts/e2e.sh`
 
 ## 3. Docs and close
-- [ ] 3.1 `docs/standard.md`: `approve` refuses in agent sessions (the neutral marker `AI_AGENT_SESSION` and the list) instead of `CLAUDECODE` alone (human gate: `docs/standard.md`) — test first: n/a — proof: `grep -n "AI_AGENT_SESSION" docs/standard.md`
+- [x] 3.1 `docs/standard.md`: `approve` refuses in agent sessions (the neutral marker `AI_AGENT_SESSION` and the list) instead of `CLAUDECODE` alone (human gate: `docs/standard.md`) — test first: n/a — proof: `grep -n "AI_AGENT_SESSION" docs/standard.md`
 - [ ] 3.2 Archive the change in the same PR — test first: n/a — proof: `npx -y @fission-ai/openspec@1.13.1 archive harness-neutral --yes && npx -y @fission-ai/openspec@1.13.1 validate --all --strict`
