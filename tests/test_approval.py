@@ -145,6 +145,15 @@ class ApproveTest(GhFixture):
                 self.assertEqual(self.load()["issues"]["12"]["comments"], [])
                 self.assertEqual(sorted(self.load()["issues"]["12"]["labels"]), ["state:proposed", "type:change"])
 
+    def test_e2e_clears_every_agent_variable(self) -> None:
+        text = (KIT / "scripts" / "e2e.sh").read_text(encoding="utf-8")
+        strip_lines = [line for line in text.splitlines() if "env -u" in line]
+        self.assertTrue(strip_lines)
+        for line in strip_lines:
+            for name in approval.AGENT_SESSION_VARS:
+                with self.subTest(variable=name, line=line):
+                    self.assertIn(f"-u {name}", line)
+
     def test_first_listed_variable_is_named(self) -> None:
         values = {name: "1" for name in approval.AGENT_SESSION_VARS}
         with mock.patch.dict(os.environ, values):

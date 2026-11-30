@@ -97,7 +97,7 @@ JSON
 export PATH="$BIN:$PATH" FAKE_GH_STATE="$WORK/gh.json"
 if "${AI[@]}" check-approval . --pr 3 >/dev/null 2>&1; then echo "unapproved change passed the check" >&2; exit 1; fi
 printf '%s\n' "${D2#sha256:}" | cut -c1-8 > "$WORK/typed"
-env -u CLAUDECODE python3 - "$KIT" "$WORK" <<'PY'  # fake gh in a scratch folder: a test fixture, not an approval
+env -u AI_AGENT_SESSION -u CLAUDECODE python3 - "$KIT" "$WORK" <<'PY'  # fake gh in a scratch folder: a test fixture, not an approval
 import sys
 from pathlib import Path
 sys.path.insert(0, f"{sys.argv[1]}/scripts")
