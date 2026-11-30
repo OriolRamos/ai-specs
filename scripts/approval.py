@@ -21,6 +21,7 @@ BOT_LOGIN = "github-actions[bot]"  # only a workflow's GITHUB_TOKEN writes as th
 CARD_WORKFLOW = ".github/workflows/ai-specs-approval.yml"
 BLOCK_RE = re.compile(r"<!-- ai-specs:change -->(.*?)<!-- /ai-specs:change -->", re.S)
 CLOSES_RE = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)\b", re.I)
+AGENT_SESSION_VARS = ("AI_AGENT_SESSION", "CLAUDECODE")  # ASP-120: any non-empty value marks an agent session
 ROLE_KEYS = ("approvers", "reviewers", "releasers")
 
 
@@ -163,8 +164,9 @@ def _head(repo: Path) -> str:
 def approve(repo: Path, number: int, ask: Callable[[str], str] = input,
             is_tty: Callable[[], bool] = lambda: sys.stdin.isatty() and sys.stdout.isatty(),
             say: Callable[[str], None] = print) -> None:
-    if os.environ.get("CLAUDECODE"):
-        raise ApprovalError("approval must be given by a person in their own terminal (agent session detected)")
+    for name in AGENT_SESSION_VARS:
+        if os.environ.get(name):
+            raise ApprovalError(f"approval must be given by a person in their own terminal (agent session detected: {name})")
     if not is_tty():
         raise ApprovalError("approval must be given by a person in their own terminal (no interactive terminal)")
     roles = read_roles(repo)
