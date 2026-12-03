@@ -51,7 +51,8 @@ class GhFixture(unittest.TestCase):
         self.env = mock.patch.dict(os.environ, {"PATH": f"{bindir}{os.pathsep}{os.environ['PATH']}",
                                                 "FAKE_GH_STATE": str(self.state_file)})
         self.env.start()
-        os.environ.pop("CLAUDECODE", None)
+        for name in approval.AGENT_SESSION_VARS:
+            os.environ.pop(name, None)
 
     def tearDown(self) -> None:
         self.env.stop()
@@ -134,11 +135,58 @@ class RolesTest(unittest.TestCase):
 
 
 class ApproveTest(GhFixture):
-    def test_agent_session_is_refused(self) -> None:
-        with mock.patch.dict(os.environ, {"CLAUDECODE": "1"}):
-            with self.assertRaisesRegex(approval.ApprovalError, "person in their own terminal"):
+    def test_each_agent_variable_is_refused(self) -> None:
+        for name in approval.AGENT_SESSION_VARS:
+            with self.subTest(variable=name), mock.patch.dict(os.environ, {name: "1"}):
+                with self.assertRaisesRegex(approval.ApprovalError,
+                                            rf"person in their own terminal \(agent session detected: {name}\)") as ctx:
+                    self.approve()
+                self.assertEqual(ctx.exception.code, 1)
+                self.assertEqual(self.load()["issues"]["12"]["comments"], [])
+                self.assertEqual(sorted(self.load()["issues"]["12"]["labels"]), ["state:proposed", "type:change"])
+
+    def test_e2e_clears_every_agent_variable(self) -> None:
+        text = (KIT / "scripts" / "e2e.sh").read_text(encoding="utf-8")
+        strip_lines = [line for line in text.splitlines() if "env -u" in line]
+        self.assertTrue(strip_lines)
+        for line in strip_lines:
+            for name in approval.AGENT_SESSION_VARS:
+                with self.subTest(variable=name, line=line):
+                    self.assertIn(f"-u {name}", line)
+
+    def test_first_listed_variable_is_named(self) -> None:
+        values = {name: "1" for name in approval.AGENT_SESSION_VARS}
+        with mock.patch.dict(os.environ, values):
+            with self.assertRaisesRegex(approval.ApprovalError, f"detected: {approval.AGENT_SESSION_VARS[0]}"):
                 self.approve()
+
+    def test_zero_value_is_refused(self) -> None:
+        for name in approval.AGENT_SESSION_VARS:
+            for value in ("0", "false"):
+                with self.subTest(variable=name, value=value), mock.patch.dict(os.environ, {name: value}):
+                    with self.assertRaisesRegex(approval.ApprovalError, f"detected: {name}"):
+                        self.approve()
+                    self.assertEqual(self.load()["issues"]["12"]["comments"], [])
+
+    def test_empty_value_is_not_an_agent_session(self) -> None:
+        with mock.patch.dict(os.environ, {name: "" for name in approval.AGENT_SESSION_VARS}):
+            self.approve()
+        self.assertEqual(len(self.load()["issues"]["12"]["comments"]), 1)
+
+    def test_agent_variable_is_checked_before_gh(self) -> None:
+        # Every gh call goes through ghcli.run: the refusal must come before the first one.
+        with mock.patch.dict(os.environ, {"AI_AGENT_SESSION": "1"}), \
+                mock.patch.object(approval.ghcli, "run", autospec=True) as gh_run:
+            with self.assertRaisesRegex(approval.ApprovalError, "agent session detected: AI_AGENT_SESSION") as ctx:
+                self.approve()
+        self.assertEqual(ctx.exception.code, 1)
+        gh_run.assert_not_called()
         self.assertEqual(self.load()["issues"]["12"]["comments"], [])
+
+    def test_agent_variable_is_checked_before_the_terminal(self) -> None:
+        with mock.patch.dict(os.environ, {"CLAUDECODE": "1"}):
+            with self.assertRaisesRegex(approval.ApprovalError, "agent session detected"):
+                self.approve(tty=False)
 
     def test_no_terminal_is_refused(self) -> None:
         with self.assertRaises(approval.ApprovalError):

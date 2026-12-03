@@ -164,7 +164,9 @@ min_approvals: 1
   - the change is found live or in the archive.
 - **`ai-specs approve <repo> <issue>`.**
   - Requirements: a person listed in `approvers`, running it **in their own terminal**. It refuses inside agent
-    sessions (`CLAUDECODE`) and without a TTY.
+    sessions and without a TTY. An agent session is any non-empty value (including `0` and `false`) of
+    `AI_AGENT_SESSION` (the neutral marker that agent adapters set) or `CLAUDECODE` (set by one agent tool), checked in
+    that order; the refusal names the first one found, before the terminal and before any `gh` call.
   - Steps: it shows the digest and asks for its first 8 characters, posts
     `<!-- ai-specs:approval digest=… commit=… by=<login> -->`, and sets `state:approved`.
 - **The approval card** (`.github/workflows/ai-specs-approval.yml`, written by `init`).
