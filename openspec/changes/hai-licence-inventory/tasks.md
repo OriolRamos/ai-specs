@@ -1,5 +1,5 @@
 ## 1. Before any edit
-- [ ] 1.1 Check the preconditions, then run the gate and save its output in the change issue. Preconditions: the approval of this change; the owner has said it may be built. If one is missing, stop. `AI_HQ` is an ai-hq checkout on the current `develop` — risk: low — test first: n/a — proof: `python3 -m unittest discover -s tests && bash scripts/e2e.sh` exits 0, or its failures are noted as known, and `python3 "$AI_HQ/scripts/licences.py" check --repo ai-specs --path .` exits 1
+- [x] 1.1 Check the preconditions, then run the gate and save its output in the change issue. Preconditions: the approval of this change; the owner has said it may be built. If one is missing, stop. `AI_HQ` is an ai-hq checkout on the current `develop` — risk: low — test first: n/a — proof: `python3 -m unittest discover -s tests && bash scripts/e2e.sh` exits 0, or its failures are noted as known, and `python3 "$AI_HQ/scripts/licences.py" check --repo ai-specs --path .` exits 1
 
 ## 2. Licence data
 - [ ] 2.1 ASP-121 and ASP-124: add `LICENSE` and the README section; the sentence about generated files says they "belong to you" — risk: low — test first: n/a (text and metadata) — proof: `grep -n "(LICENSE)" README.md` finds the link, `grep -n "belong to you" README.md` finds the sentence and `git diff --name-only origin/develop` lists no critical path
