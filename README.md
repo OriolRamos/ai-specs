@@ -116,3 +116,12 @@ scripts/e2e.sh            end to end with the real OpenSpec CLI
 tests/                    unit tests (fake gh, fake validators)
 openspec/                 this repo's own specs and changes (prefix ASP)
 ```
+
+## Licence
+
+ai-specs is under the [Apache License 2.0](LICENSE): you may use, change and share it, also commercially, if you follow
+its conditions, such as passing on the licence and notices and marking the files you changed. What it uses from third
+parties is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+The files that applying the kit (`init`), `scaffold`, `adr new` and `contract new` write in your repo belong to you:
+you may use them under any terms, with no duty to keep our licence or credit.
