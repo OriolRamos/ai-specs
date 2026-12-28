@@ -1,0 +1,75 @@
+schema = "hai.licences/1"
+repo = "ai-specs"
+licence = "Apache-2.0"
+holder = "Oriol Ramos Abel"
+delivery = "distributed"
+
+[[components]]
+name = "OpenSpec"
+licence = "MIT"
+class = "permissive"
+arrives = "fetched"
+source = "https://github.com/Fission-AI/OpenSpec"
+terms = "https://github.com/Fission-AI/OpenSpec/blob/main/LICENSE"
+pin = "scripts/ai_specs.py"
+note = "The npm package @fission-ai/openspec, downloaded with npx by the installed workflow, and by the end-to-end script when the user has no openspec program."
+
+[[components]]
+name = "ajv-cli"
+licence = "MIT"
+class = "permissive"
+arrives = "fetched"
+source = "https://github.com/ajv-validator/ajv-cli"
+terms = "https://github.com/ajv-validator/ajv-cli/blob/master/LICENSE"
+pin = "scripts/contracts.py"
+note = "Downloaded with npx by contract check, to validate JSON Schema contracts."
+
+[[components]]
+name = "@redocly/cli"
+licence = "MIT"
+class = "permissive"
+arrives = "fetched"
+source = "https://github.com/Redocly/redocly-cli"
+terms = "https://github.com/Redocly/redocly-cli/blob/main/LICENSE.md"
+pin = "scripts/contracts.py"
+note = "Downloaded with npx by contract check, to lint OpenAPI contracts."
+
+[[components]]
+name = "actions/checkout"
+licence = "MIT"
+class = "permissive"
+arrives = "fetched"
+source = "https://github.com/actions/checkout"
+terms = "https://github.com/actions/checkout/blob/main/LICENSE"
+pin = "kit/workflow.yml.tmpl"
+note = "GitHub Action named by the workflows the kit installs."
+
+[[components]]
+name = "actions/setup-python"
+licence = "MIT"
+class = "permissive"
+arrives = "fetched"
+source = "https://github.com/actions/setup-python"
+terms = "https://github.com/actions/setup-python/blob/main/LICENSE"
+pin = "kit/workflow.yml.tmpl"
+note = "GitHub Action named by the workflows the kit installs."
+
+[[components]]
+name = "actions/setup-node"
+licence = "MIT"
+class = "permissive"
+arrives = "fetched"
+source = "https://github.com/actions/setup-node"
+terms = "https://github.com/actions/setup-node/blob/main/LICENSE"
+pin = "kit/workflow.yml.tmpl"
+note = "GitHub Action named by the workflows the kit installs."
+
+[[components]]
+name = "GitHub"
+licence = "LicenseRef-Proprietary"
+class = "proprietary"
+arrives = "service"
+source = "https://docs.github.com/en/rest"
+terms = "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service"
+pin = "scripts/ghcli.py"
+note = "The user's own GitHub account. Through the gh program the user signed in with, the scripts read the account login, repository data, branches, issues, comments, pull requests and workflow runs, and write issue comments and state labels. The installed workflows run on GitHub Actions and check this kit out from GitHub."
